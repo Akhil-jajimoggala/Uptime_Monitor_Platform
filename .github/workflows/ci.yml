@@ -19,7 +19,7 @@ jobs:
           POSTGRES_PASSWORD: ci-only-password
           POSTGRES_DB: uptime_monitor
         ports:
-          - 5432:5432
+          - 5430:5432
         options: >-
           --health-cmd "pg_isready -U uptime -d uptime_monitor"
           --health-interval 5s
@@ -54,6 +54,6 @@ jobs:
     steps:
       - name: Check out the code
         uses: actions/checkout@v4
-        
+
       - name: Build Docker image
         run: docker build -t uptime-monitor:ci .
