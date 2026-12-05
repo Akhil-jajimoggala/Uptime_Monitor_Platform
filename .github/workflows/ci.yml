@@ -1,16 +1,16 @@
 name: CI
+run-name: "CI . ${{ github.event.head_commit.message}}"
 
 on:
   push:
     branches: [develop]
-  pull_request:
-    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
   test:
+    name: Test (pytest with Postgres)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -48,13 +48,14 @@ jobs:
       - name: Run pytest against the Postgres service
         run: pytest
         working-directory: app
-  
+
   build:
+    name: Build Docker image
     needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Check out the code
         uses: actions/checkout@v4
 
-      - name: Build Docker image
-        run: docker build -t uptime-monitor:ci .
+      - name: Build the image from the Dockerfile
+        run: docker build -t uptime-monitor:dev-${GITHUB_SHA::7} .
