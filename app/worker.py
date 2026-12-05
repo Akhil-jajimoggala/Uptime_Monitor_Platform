@@ -22,6 +22,8 @@ def save_check(monitor_id, is_up, result, seconds):
 
 def run_once():
     for monitor_id, url in get_monitors():
+        monitors = get_monitors()
+        print(f"Checking {len(monitors)} monitors")
         is_up, result, seconds = check_url(url)
         try:
             save_check(monitor_id, is_up, result, seconds)
