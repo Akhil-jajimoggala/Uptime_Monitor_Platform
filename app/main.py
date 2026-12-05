@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, HttpUrl, field_validator
+from pydantic import BaseModel, HttpUrl, field_validator, model_validator
 from db import get_connection, init_db
 from checker import check_url
 
@@ -11,7 +11,20 @@ app = FastAPI(title="Uptime Monitor Platform", description="A simple uptime moni
 init_db()
 
 class MonitorCreate(BaseModel):
-    url:HttpUrl
+    url: str | None = None
+    urls: list[str] | None = None
+
+    @model_validator(mode="after")
+    def check_and_clean(self):
+        if (self.url is None) == (self.urls is None):
+            raise ValueError("Send either 'url' or 'urls', not both or neither")
+        if self.url is not None:
+            self.url = normalize_url(self.url)
+        else:
+            if not self.urls:
+                raise ValueError("'urls' must contain at least one URL")
+            self.urls = [normalize_url(u) for u in self.urls]
+        return self
 
 @app.get("/healthz")
 def healthz():
@@ -38,22 +51,18 @@ def normalize_url(raw: str) -> str:
     return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), path, parts.query, ""))
 
 
-class MonitorCreate(BaseModel):
-    url: str
-
-    @field_validator("url")
-    @classmethod
-    def clean_url(cls, value):
-        return normalize_url(value)
 
 @app.post("/monitors")
-def add_monitor(monitor: MonitorCreate):
+def add_monitor(payload: MonitorCreate):
+    urls = [payload.url] if payload.url is not None else payload.urls
+    created = []
     with get_connection() as conn:
-        row = conn.execute(
-            "INSERT INTO monitors (url) VALUES (%s) RETURNING id, url",
-            (str(monitor.url),)
-        ).fetchone()
-    return {"id": row[0], "url": row[1]}
+        for url in urls:
+            row = conn.execute(
+                "INSERT INTO monitors (url) VALUES (%s) RETURNING id, url", (url,)
+            ).fetchone()
+            created.append({"id": row[0], "url": row[1]})
+    return created[0] if payload.url is not None else created
 
 @app.delete("/monitors/{monitor_id}", status_code=204)
 def delete_monitor(monitor_id: int):
