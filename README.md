@@ -33,7 +33,7 @@ The app is deliberately small. The point is everything around it: infrastructure
 
 I'm building this in phases and documenting every step. See the [journal](docs/journal/) for weekly progress.
 
-- [ ] **Phase 1: App.** Checker script, FastAPI endpoints, tests, Postgres with Docker Compose
+- [x] **Phase 1: App.** Checker script, FastAPI endpoints, tests, Postgres with Docker Compose
 - [ ] **Phase 2: Containers and CI.** Dockerfiles, GitHub Actions for tests and image builds
 - [ ] **Phase 3: AWS with Terraform.** VPC, ECR, RDS, ECS Fargate, HTTPS
 - [ ] **Phase 4: Delivery and monitoring.** Deploy via GitHub Actions with OIDC, CloudWatch logs and alerts
@@ -111,8 +111,13 @@ Each major choice gets its own short record, covering the context, options consi
 
 | # | Decision | Status |
 |---|---|---|
-| 0001 | Why FastAPI and PostgreSQL | Planned |
-| 0002 | Why ECS Fargate before Kubernetes | Planned |
+| 0001 | [Use FastAPI and PostgreSQL](docs/decisions/0001-fastapi-and-postgres.md) | Accepted |
+| 0002 | [Deploy on ECS Fargate before Kubernetes](docs/decisions/0002-ecs-fargate-before-kubernetes.md) | Accepted (not built yet) |
+| 0003 | [Run PostgreSQL in Docker Compose, pinned and persistent](docs/decisions/0003-postgres-in-docker-compose.md) | Accepted |
+| 0004 | [Normalise URLs when a monitor is added](docs/decisions/0004-url-normalisation.md) | Accepted |
+| 0005 | [Don't reuse ids, and delete history with the monitor](docs/decisions/0005-ids-and-history-on-delete.md) | Accepted |
+| 0006 | [One endpoint for adding single or multiple monitors](docs/decisions/0006-single-add-endpoint.md) | Accepted |
+| 0007 | [One Docker image for the API and the worker](docs/decisions/0007-one-image-two-services.md) | Accepted |
 
 See [`docs/decisions/`](docs/decisions/).
 
@@ -122,7 +127,15 @@ I break things on purpose, then write up what happened: what broke, how I found 
 
 | Date | Incident | Write-up |
 |---|---|---|
-| | *None yet* | |
+| 2026-11-10 | Checker script bugs found in review | [write-up](docs/incidents/2026-11-10-checker-script-bugs.md) |
+| 2026-11-12 | Python virtual environment failures in WSL | [write-up](docs/incidents/2026-11-12-venv-setup-failures-wsl.md) |
+| 2026-11-13 | Git: develop not on GitHub, then rejected push | [write-up](docs/incidents/2026-11-13-git-branch-sync-problems.md) |
+| 2026-11-13 | Commit made as the root user | [write-up](docs/incidents/2026-11-13-commit-made-as-root.md) |
+| 2026-11-13 | Tests broke after moving to Postgres | [write-up](docs/incidents/2026-11-13-tests-broke-after-postgres.md) |
+| 2026-11-13 | API accepted URLs the checker couldn't use | [write-up](docs/incidents/2026-11-13-bad-urls-accepted-by-api.md) |
+| 2026-11-13 | python-dotenv missing from requirements.txt | [write-up](docs/incidents/2026-11-13-dotenv-missing-from-requirements.md) |
+| 2026-12-05 | Duplicate class silently overrode the new model | [write-up](docs/incidents/2026-12-05-duplicate-class-overrides-model.md) |
+| 2026-12-05 | Worker went silent when the database stopped | [write-up](docs/incidents/2026-12-05-worker-silent-hang.md) |
 
 See [`docs/incidents/`](docs/incidents/).
 
@@ -137,5 +150,8 @@ AWS resources are created and destroyed with Terraform, and a billing alarm is s
 ## Author
 
 **Akhil Jajimoggala**: MSc Computer Science student and DevOps engineer based in London.
-[LinkedIn](https://www.linkedin.com/in/akhil-jajimoggala) · [GitHub](https://github.com/Akhil-jajimoggala)
+[LinkedIn](https://www.linkedin.com/in/your-profile) · [GitHub](https://github.com/your-username)
 
+## License
+
+MIT. See [LICENSE](LICENSE).
