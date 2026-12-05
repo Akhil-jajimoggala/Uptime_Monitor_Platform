@@ -36,6 +36,25 @@ def test_add_monitor():
     assert response.status_code == 200
     assert response.json() == {"id": 1, "url": "https://github.com"}
 
+def test_add_multiple_monitors():
+    response = client.post("/monitors", json={"urls": ["github.com", "google.com"]})
+    assert response.status_code == 200
+    assert [m["url"] for m in response.json()] == [
+        "https://github.com",
+        "https://google.com",
+    ]
+
+
+def test_add_multiple_with_bad_url_saves_nothing():
+    response = client.post("/monitors", json={"urls": ["github.com", "not a url"]})
+    assert response.status_code == 422
+    assert client.get("/monitors").json() == []
+
+
+def test_add_monitor_needs_exactly_one_field():
+    assert client.post("/monitors", json={}).status_code == 422
+    both = {"url": "a.com", "urls": ["b.com"]}
+    assert client.post("/monitors", json=both).status_code == 422
 
 def test_list_monitors():
     client.post("/monitors", json={"url": "https://github.com"})
