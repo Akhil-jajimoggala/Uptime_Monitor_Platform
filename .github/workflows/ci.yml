@@ -1,0 +1,61 @@
+name: CI
+run-name: "CI . ${{ github.event.head_commit.message}}"
+
+on:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (pytest with Postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: uptime
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: uptime_monitor
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U uptime -d uptime_monitor"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_USER: uptime
+      POSTGRES_PASSWORD: ci-only-password
+      POSTGRES_DB: uptime_monitor
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r app/requirements.txt
+
+      - name: Run pytest against the Postgres service
+        run: pytest
+        working-directory: app
+
+  build:
+    name: Build Docker image
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Build the image from the Dockerfile
+        run: docker build -t uptime-monitor:dev-${GITHUB_SHA::7} .
